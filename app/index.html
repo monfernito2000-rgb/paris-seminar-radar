@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paris Seminar Radar</title>
+<meta name="claude:search" content="A personal radar of upcoming mathematics seminars in greater Paris on geometry, moduli spaces and dynamics. It has a month calendar with talks colour coded by area, where tapping a talk opens its details, and a chronological list with time, speaker, room and address. It looks like a printed seminar programme card on a phone, like an academic events calendar or agenda.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, calm and exact like a department's printed term programme
+   IDEA the folded seminar card pinned on the corridor board, three inks for three areas
+   PICTURE the month calendar itself, each talk a coloured mark in its day
+   COLOUR white paper, near-black ink, prussian blue geometry, carmine moduli, amber dynamics
+   TYPE Literata for titles and talk names, Public Sans for the working text
+   LAYOUT title and legend, sticky two-tab switch, then calendar with the selected day under it; phone stacks the same */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e9ebf0);--soft:light-dark(#5b6170,#9aa1b0);--line:light-dark(#e3e5ea,#262b35);--panel:light-dark(#f5f6f8,#171b22);--geometry:light-dark(#0b5cad,#6aa8f0);--moduli:light-dark(#c1121f,#ff6b74);--dynamics:light-dark(#c25e00,#ffaa55);--focus:light-dark(#0b5cad,#6aa8f0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 48px max(16px,env(safe-area-inset-right,0px))}
+header{padding-top:28px}
+h1{font:600 clamp(32px,6vw,46px)/1.05 Literata,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}
+.lede{color:var(--soft);margin:0 0 14px;max-width:62ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 6px;padding:0;list-style:none;font-size:14px}
+.legend li{display:flex;align-items:center;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{flex:1;max-width:180px;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font:600 15px "Public Sans",sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,.day:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.monthbar h2{font:600 24px/1.1 Literata,Georgia,serif;margin:0}
+.nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.nav:disabled{opacity:.3;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.wd{font-size:13px;color:var(--soft);text-align:center;padding:6px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.day{min-height:64px;padding:5px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;font:inherit;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.day.out{background:var(--panel);color:var(--soft);cursor:default}
+.day .n{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.day.today .n{background:var(--ink);color:var(--bg);border-radius:999px;padding:0 6px;align-self:flex-start}
+.day.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.day.past{opacity:.55}
+.dots{display:flex;flex-wrap:wrap;gap:3px}
+.tags{display:none}
+.tag{font-size:12px;line-height:1.25;color:var(--c);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{font-size:12px;color:var(--soft)}
+@media(min-width:680px){.day{min-height:96px}.dots{display:none}.tags{display:flex;flex-direction:column;gap:2px}}
+.dayhead{font:600 20px/1.2 Literata,Georgia,serif;margin:22px 0 4px}
+.empty{color:var(--soft);margin:6px 0 0}
+.talks{list-style:none;margin:0;padding:0}
+.talk{border-bottom:1px solid var(--line)}
+.talk button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:4px 14px;width:100%;padding:14px 4px;cursor:pointer}
+.talk button:focus-visible{outline:3px solid var(--focus)}
+.talk button:hover{background:var(--panel)}
+.time{font:600 19px/1.2 Literata,Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.area{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--c)}
+.ttl{font:500 17px/1.3 Literata,Georgia,serif;margin:2px 0}
+.ttl.tba{color:var(--soft);font-style:italic}
+.meta{font-size:14px;color:var(--soft)}
+.meta b{color:var(--ink);font-weight:600}
+.week{font:600 22px/1.2 Literata,Georgia,serif;margin:28px 0 0;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.dlabel{font-size:14px;font-weight:600;margin:14px 0 0;color:var(--soft)}
+details.src{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+details.src summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.src li{margin:8px 0;font-size:14px}
+.src a{color:var(--ink)}
+.src span{color:var(--soft)}
+.sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:color-mix(in srgb,#000 45%,transparent)}
+.sheet.open{display:flex}
+.card{background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:22px max(20px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px));border-top:6px solid var(--c)}
+@media(min-width:700px){.sheet{align-items:center}.card{border-radius:18px}}
+.card h3{font:600 clamp(22px,4vw,28px)/1.15 Literata,Georgia,serif;letter-spacing:-.01em;margin:8px 0 6px}
+.card .who{font-size:17px;margin:0 0 14px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:0 0 16px;font-size:15px}
+.facts dt{color:var(--soft)}
+.facts dd{margin:0}
+.abs{font-size:16px;line-height:1.6;margin:0 0 16px}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a,.close{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;background:var(--bg);cursor:pointer}
+.links a.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.close{width:44px;padding:0;justify-content:center;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+@media(prefers-reduced-motion:no-preference){.sheet.open .card{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Paris seminar radar</h1>
+<p class="lede" id="lede">Upcoming talks in geometry, moduli spaces and dynamics across greater Paris.</p>
+<ul class="legend" id="legend"></ul>
+</header>
+<nav class="tabs" role="tablist" aria-label="Views">
+<button role="tab" id="tab-calendar" aria-controls="v-calendar" aria-selected="true">Calendar</button>
+<button role="tab" id="tab-list" aria-controls="v-list" aria-selected="false">List</button>
+</nav>
+<section id="v-calendar" role="tabpanel" aria-labelledby="tab-calendar">
+<div class="monthbar"><button class="nav" id="prev" aria-label="Previous month">&#8249;</button><h2 id="mtitle"></h2><button class="nav" id="next" aria-label="Next month">&#8250;</button></div>
+<div class="grid" id="grid"></div>
+<h2 class="dayhead" id="dayhead"></h2>
+<ul class="talks" id="daylist"></ul>
+</section>
+<section id="v-list" role="tabpanel" aria-labelledby="tab-list" hidden>
+<div id="chron"></div>
+<details class="src"><summary>Sources checked for this update</summary><ul id="sources"></ul></details>
+</section>
+</div>
+<div class="sheet" id="sheet" aria-hidden="true"><div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="ctitle"></div></div>
+<script>
+{
+const DATA = {"updated": "2026-12-08", "window": {"from": "2026-12-09", "to": "2027-02-03"}, "timezone": "Europe/Paris", "areas": {"geometry": {"label": "Geometry", "color": "#0b5cad"}, "moduli": {"label": "Moduli spaces", "color": "#c1121f"}, "dynamics": {"label": "Dynamics", "color": "#d26a00"}}, "places": {"ihp": {"name": "Institut Henri Poincaré (IHP)", "address": "11 rue Pierre et Marie Curie, 75005 Paris"}, "jussieu": {"name": "Jussieu, Sorbonne Université (IMJ-PRG)", "address": "4 place Jussieu, 75005 Paris"}, "sg": {"name": "Bâtiment Sophie Germain, Université Paris Cité (IMJ-PRG)", "address": "8 place Aurélie Nemours, 75013 Paris"}, "ihes": {"name": "IHES", "address": "35 route de Chartres, 91440 Bures-sur-Yvette"}, "orsay": {"name": "Institut de Mathématiques d'Orsay, Université Paris-Saclay", "address": "Bâtiment 307, rue Michel Magat, 91405 Orsay"}, "cmls": {"name": "CMLS, École polytechnique", "address": "Route de Saclay, 91120 Palaiseau"}, "lmv": {"name": "Laboratoire de Mathématiques de Versailles (UVSQ)", "address": "45 avenue des États-Unis, 78035 Versailles"}}, "events": [{"id": "imj-11167", "date": "2026-12-09", "start": "14:00", "end": "15:00", "type": "seminar", "area": "moduli", "tags": ["moduli", "geometry"], "title": "Nielsen-Thurston classification for tempered mapping classes", "speaker": "Federica Fanoni", "affiliation": "", "series": "Géométrie et dynamique dans les espaces de modules (IMJ-PRG)", "place": "ihp", "room": "Salle Olga Ladyjenskaïa (ex-salle 01)", "abstract": "Joint work with Mladen Bestvina and Jing Tao: a Nielsen-Thurston style classification for tempered mapping classes of infinite-type surfaces, where no such classification was known before.", "url": "https://www.imj-prg.fr/gestion/evenement/affSeance/11167"}, {"id": "ihes-17949", "date": "2026-12-09", "start": "14:00", "end": "15:00", "type": "seminar", "area": "dynamics", "tags": ["dynamics", "geometry"], "title": "Twisted dynamical zeta functions on locally symmetric spaces", "speaker": "Polyxeni Spilioti", "affiliation": "University of Hagen & IHES", "series": "Séminaire de Mathématique (IHES)", "place": "ihes", "room": "Bâtiment Alix et Marwan Lahoud", "abstract": "Twisted Ruelle and Selberg zeta functions on compact locally symmetric spaces, twisted by arbitrary representations of the lattice, and their special values (linked to Fried's conjecture). In dimension two, asymptotics as the representation dimension or the surface volume grows.", "url": "https://indico.math.cnrs.fr/event/17949/"}, {"id": "imj-10951", "date": "2026-12-10", "start": "11:00", "end": "", "type": "seminar", "area": "geometry", "tags": ["geometry", "dynamics"], "title": "Taking sides", "speaker": "Claire Burrin", "affiliation": "", "series": "Géométrie et Topologie (IMJ-PRG)", "place": "jussieu", "room": "15-25-502", "abstract": "Do orthogeodesics to a closed geodesic on a hyperbolic surface prefer to come back on the same side or the opposite side? The answer is tied to the spectral gap. Joint with Marios Voskou.", "url": "https://www.imj-prg.fr/gestion/evenement/affSeance/10951"}, {"id": "imo-8147", "date": "2026-12-10", "start": "14:00", "end": "15:00", "type": "seminar", "area": "moduli", "tags": ["moduli", "geometry"], "title": "Decorated cusped hyperbolic surfaces and decorated Margulis spacetimes", "speaker": "Pallavi Panda", "affiliation": "Université Sorbonne Paris Nord", "series": "Géométrie Topologie Dynamique (Orsay)", "place": "orsay", "room": "Salle 2L8", "abstract": "Deformations of finite-type hyperbolic surfaces via the arc complex, extending Danciger-Guéritaud-Kassel to cusped surfaces with horoball decorations, and a parametrisation of decorated Margulis spacetimes with photons.", "url": "https://www.imo.universite-paris-saclay.fr/en/events/8147"}, {"id": "imj-11176", "date": "2026-12-11", "start": "14:00", "end": "", "type": "seminar", "area": "geometry", "tags": ["geometry"], "title": "Tropical wave front propagation in dimension 3", "speaker": "Grigory Mikhalkin", "affiliation": "Université de Genève", "series": "Géométrie énumérative (IMJ-PRG)", "place": "jussieu", "room": "15-16-413", "abstract": "The eikonal equation in tropical n-space, focusing on dimension 3. Joint work with Mikhail Shkolnikov, partly in progress.", "url": "https://www.imj-prg.fr/gestion/evenement/affSeance/11176"}, {"id": "imj-11171", "date": "2026-12-11", "start": "14:00", "end": "", "type": "seminar", "area": "dynamics", "tags": ["dynamics"], "title": "Dynamique de deux vortex dans un domaine", "speaker": "Jacques Féjoz", "affiliation": "", "series": "Séminaire de Systèmes Dynamiques (IMJ-PRG)", "place": "jussieu", "room": "15-25-502", "abstract": "Motion of two point vortices in a bounded planar domain. The system is integrable in a disk and an annulus; a local version of this holds near the disk.", "url": "https://www.imj-prg.fr/gestion/evenement/affSeance/11171"}, {"id": "imo-8183", "date": "2026-12-14", "start": "10:15", "end": "12:45", "type": "seminar", "area": "dynamics", "tags": ["dynamics"], "title": "Stable ergodicity of linear automorphisms of the torus", "speaker": "Andrea Ulliana", "affiliation": "École polytechnique", "series": "GT Théorie ergodique et systèmes dynamiques (Orsay)", "place": "orsay", "room": "Salle 2L8", "abstract": "Is every ergodic linear automorphism of the N-torus stably ergodic (Hirsch-Pugh-Shub, 1977)? Joint work with F. Argentieri answers yes when the center bundle is two-dimensional, covering all cases in dimension at most 5 and dimension 7.", "url": "https://www.imo.universite-paris-saclay.fr/en/events/8183"}, {"id": "imj-11036", "date": "2026-12-14", "start": "11:00", "end": "", "type": "seminar", "area": "geometry", "tags": ["geometry"], "title": "Métriques de Calabi-Yau exotiques sur les petites résolutions du point double ordinaire en dimension 3", "speaker": "Thibault Langlais", "affiliation": "", "series": "Séminaire de Géométrie (IMJ-PRG)", "place": "sg", "room": "Salle 1013", "abstract": "New Calabi-Yau metrics on small resolutions of the 3-dimensional ordinary double point, with a tangent cone at infinity different from the standard ones; possible local models for degenerations of compact Calabi-Yau manifolds. Joint with Viktor Majewski.", "url": "https://www.imj-prg.fr/gestion/evenement/affSeance/11036"}, {"id": "ihes-17919", "date": "2026-12-14", "start": "14:00", "end": "15:15", "type": "seminar", "area": "moduli", "tags": ["moduli", "dynamics", "geometry"], "title": "Bowditch representations in hyperbolic spaces", "speaker": "Suzanne Schlich", "affiliation": "Université de Montpellier", "series": "Géométrie et groupes discrets (IHES)", "place": "ihes", "room": "Amphithéâtre Léon Motchane", "abstract": "Extends the Bowditch and Tan-Wong-Zhang conditions (linear growth of translation lengths for once-punctured torus group representations) to Gromov-hyperbolic spaces, and what this gives for the dynamics of the mapping class group on these representations.", "url": "https://indico.math.cnrs.fr/event/17919/"}, {"id": "ihes-17920", "date": "2026-12-14", "start": "16:00", "end": "17:15", "type": "seminar", "area": "geometry", "tags": ["geometry"], "title": "Around a conjecture of Michel Duflo", "speaker": "Ali Baklouti", "affiliation": "", "series": "Géométrie et groupes discrets (IHES)", "place": "ihes", "room": "Amphithéâtre Léon Motchane", "abstract": "Abstract not checked yet; see the event page.", "url": "https://indico.math.cnrs.fr/event/17920/"}, {"id": "imj-11142", "date": "2026-12-15", "start": "10:45", "end": "", "type": "seminar", "area": "geometry", "tags": ["geometry"], "title": "Title to be announced", "speaker": "Andreas Stavrou", "affiliation": "", "series": "Séminaire de Topologie (IMJ-PRG)", "place": "sg", "room": "Salle 1016", "abstract": "", "url": "https://www.imj-prg.fr/gestion/evenement/affSeance/11142"}, {"id": "lmv-dedieu", "date": "2026-12-15", "start": "13:30", "end": "15:00", "type": "seminar", "area": "geometry", "tags": ["geometry"], "title": "Title to be announced", "speaker": "Thomas Dedieu", "affiliation": "Université de Toulouse", "series": "Séminaire Algèbre et Géométrie (Versailles)", "place": "lmv", "room": "Room not announced", "abstract": "", "url": "https://lmv.math.cnrs.fr/evenenement/ag-thomas-dedieu-universite-de-toulouse/"}, {"id": "imj-11170", "date": "2026-12-15", "start": "14:00", "end": "", "type": "seminar", "area": "geometry", "tags": ["geometry"], "title": "Non self-similar solutions to the Ricci flow coming out of cones", "speaker": "Alix Deruelle", "affiliation": "", "series": "Séminaire d'Analyse et Géométrie (IMJ-PRG)", "place": "jussieu", "room": "15-25-502", "abstract": "An unstable manifold theorem for expanding gradient Ricci solitons that are not spectrally stable, used to build Ricci flows out of cones that are not self-similar. Joint with Tristan Ozuch and Felix Schulze.", "url": "https://www.imj-prg.fr/gestion/evenement/affSeance/11170"}, {"id": "cmls-darmon", "date": "2026-12-16", "start": "14:00", "end": "", "type": "seminar", "area": "geometry", "tags": ["geometry", "moduli"], "title": "Singular moduli and Heegner points", "speaker": "Henri Darmon", "affiliation": "McGill University", "series": "Séminaire de géométrie et d'arithmétique (CMLS)", "place": "cmls", "room": "Salle de conférences du CMLS", "abstract": "A new variation on themes from the work of Gross and Zagier.", "url": "https://portail.polytechnique.edu/cmls/evenements/seminaire-de-geometrie-et-darithmetique-du-16-decembre-2026-14h-salle-de-conferences-du"}, {"id": "imo-8113", "date": "2026-12-17", "start": "14:00", "end": "15:00", "type": "seminar", "area": "geometry", "tags": ["geometry", "dynamics"], "title": "Title to be announced", "speaker": "Grace Garden", "affiliation": "IMJ-PRG", "series": "Géométrie Topologie Dynamique (Orsay)", "place": "orsay", "room": "Salle 2L8", "abstract": "", "url": "https://www.imo.universite-paris-saclay.fr/en/events/8113"}, {"id": "imo-8122", "date": "2027-01-04", "start": "14:00", "end": "15:00", "type": "seminar", "area": "geometry", "tags": ["geometry"], "title": "Title to be announced", "speaker": "Rémi Barritault", "affiliation": "IMJ-PRG", "series": "GT Groupes (Orsay)", "place": "orsay", "room": "Salle 2P8", "abstract": "", "url": "https://www.imo.universite-paris-saclay.fr/en/events/8122"}, {"id": "imj-11186", "date": "2027-01-07", "start": "14:00", "end": "", "type": "seminar", "area": "geometry", "tags": ["geometry"], "title": "Title to be announced", "speaker": "Gabriel Frey", "affiliation": "", "series": "Séminaire de géométrie algébrique (IMJ-PRG)", "place": "jussieu", "room": "15-25-502", "abstract": "", "url": "https://www.imj-prg.fr/gestion/evenement/affSeance/11186"}, {"id": "imo-8102", "date": "2027-01-12", "start": "14:00", "end": "15:00", "type": "seminar", "area": "geometry", "tags": ["geometry"], "title": "Title to be announced", "speaker": "Matilde Maccan", "affiliation": "Université de Lyon", "series": "Arithmétique et Géométrie Algébrique (Orsay)", "place": "orsay", "room": "Salle 3L15", "abstract": "", "url": "https://www.imo.universite-paris-saclay.fr/en/events/8102"}, {"id": "imj-10956", "date": "2027-01-14", "start": "11:00", "end": "", "type": "seminar", "area": "geometry", "tags": ["geometry", "moduli"], "title": "Title to be announced", "speaker": "Hugo Parlier", "affiliation": "", "series": "Géométrie et Topologie (IMJ-PRG)", "place": "jussieu", "room": "15-25-502", "abstract": "", "url": "https://www.imj-prg.fr/gestion/evenement/affSeance/10956"}, {"id": "imj-11187", "date": "2027-01-14", "start": "14:00", "end": "", "type": "seminar", "area": "geometry", "tags": ["geometry"], "title": "The local non-archimedean pluripotential theory and continuity of envelopes for singular polarized varieties", "speaker": "Lyuhui Wu", "affiliation": "", "series": "Séminaire de géométrie algébrique (IMJ-PRG)", "place": "", "room": "Room not announced (online link given)", "abstract": "The envelope property for normal polarized varieties over discretely valued fields of residue characteristic zero, proved with local non-archimedean pluripotential theory (abstract from the earlier, postponed date).", "url": "https://www.imj-prg.fr/gestion/evenement/affSeance/11187"}, {"id": "imo-8177", "date": "2027-01-14", "start": "14:00", "end": "15:00", "type": "seminar", "area": "geometry", "tags": ["geometry"], "title": "Title to be announced", "speaker": "Jules Martel", "affiliation": "CY Cergy Paris Université", "series": "Géométrie Topologie Dynamique (Orsay)", "place": "orsay", "room": "Salle 2L8", "abstract": "", "url": "https://www.imo.universite-paris-saclay.fr/en/events/8177"}, {"id": "imo-8178", "date": "2027-01-21", "start": "14:00", "end": "15:00", "type": "seminar", "area": "geometry", "tags": ["geometry", "dynamics"], "title": "Title to be announced", "speaker": "Pierre-Alexandre Arlove", "affiliation": "Université de Strasbourg", "series": "Géométrie Topologie Dynamique (Orsay)", "place": "orsay", "room": "Salle 2L8", "abstract": "", "url": "https://www.imo.universite-paris-saclay.fr/en/events/8178"}, {"id": "imj-10958", "date": "2027-01-28", "start": "11:00", "end": "", "type": "seminar", "area": "geometry", "tags": ["geometry"], "title": "Title to be announced", "speaker": "Thomas Alberge", "affiliation": "", "series": "Géométrie et Topologie (IMJ-PRG)", "place": "jussieu", "room": "15-25-502", "abstract": "", "url": "https://www.imj-prg.fr/gestion/evenement/affSeance/10958"}, {"id": "bourbaki-2027-01", "date": "2027-01-30", "start": "10:00", "end": "17:00", "type": "conference", "area": "geometry", "tags": ["geometry"], "title": "Séminaire Bourbaki, January session", "speaker": "Max Fathi, Emmanuel Kowalski, Emanuele Macrì, Adela Zhang", "affiliation": "", "series": "Séminaire Bourbaki", "place": "ihp", "room": "Amphithéâtre Charles Hermite, Bâtiment Borel", "abstract": "Four survey talks, free entry. Kowalski: symplectic special values, arithmetic, geometry and topology (after Abdurrahman-Venkatesh). Macrì: irrationality of the very general cubic fourfold (after Katzarkov-Kontsevich-Pantev-Yu, Iritani and others). Zhang: deformation theory and Koszul duality in positive characteristic (after Brantner-Mathew). Fathi: anomalous diffusion for a passive scalar.", "url": "https://indico.math.cnrs.fr/event/17851/"}], "sources": [{"name": "IMJ-PRG seminars (Jussieu, Sophie Germain, IHP)", "url": "https://www.imj-prg.fr/gestion/evenement/", "note": "Checked: Espaces de modules, Géométrie et Topologie, Géométrie, Systèmes dynamiques, Géométrie algébrique, Géométrie énumérative, Analyse et Géométrie, Topologie. Nothing scheduled yet in Géométrie tropicale, Dynamique symplectique, Singularités, Variétés rationnelles, CAGe."}, {"name": "Institut de Mathématiques d'Orsay", "url": "https://www.imo.universite-paris-saclay.fr/en/activities/seminars-events/", "note": "Géométrie Topologie Dynamique, GT Théorie ergodique, Arithmétique et Géométrie Algébrique, GT Groupes."}, {"name": "IHES", "url": "https://www.ihes.fr/calendrier/", "note": "Séminaire de Mathématique, Géométrie et groupes discrets, conferences."}, {"name": "CMLS, École polytechnique", "url": "https://portail.polytechnique.edu/cmls/", "note": "Séminaire de géométrie et d'arithmétique."}, {"name": "Laboratoire de Mathématiques de Versailles", "url": "https://lmv.math.cnrs.fr/evenements/liste", "note": "Séminaire Algèbre et Géométrie."}, {"name": "Séminaire Bourbaki (IHP)", "url": "https://indico.math.cnrs.fr/category/338/", "note": "Next session 30 January 2027."}, {"name": "ENS, Département de mathématiques", "url": "https://www.math.ens.psl.eu/evenements/", "note": "Nothing in these areas announced for the window."}, {"name": "CY Cergy Geometry and Dynamics seminar", "url": "https://louisioos.github.io/liens-e.html", "note": "No talks announced yet for the window."}, {"name": "IHP thematic trimester", "url": "https://indico.math.cnrs.fr/category/807/", "note": "Winter 2027 is kinetic theory, so not included."}]};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const key = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const longDate = d => DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+const now = new Date(); const todayKey = key(now);
+const areas = DATA.areas, places = DATA.places;
+const ev = DATA.events.slice().sort((a,b) => (a.date + a.start).localeCompare(b.date + b.start));
+const byDay = {}; ev.forEach(e => (byDay[e.date] ||= []).push(e));
+const isTba = e => /to be announced/i.test(e.title);
+const surname = s => { const first = s.split(',')[0].trim().split(' '); return first[first.length-1]; };
+const cvar = a => 'var(--' + a + ')';
+
+const wFrom = pd(DATA.window.from), wTo = pd(DATA.window.to);
+document.getElementById('lede').textContent = ev.length + ' talks in geometry, moduli spaces and dynamics across greater Paris, ' + wFrom.getDate() + ' ' + MONTHS[wFrom.getMonth()] + ' to ' + wTo.getDate() + ' ' + MONTHS[wTo.getMonth()] + '. Updated ' + pd(DATA.updated).getDate() + ' ' + MONTHS[pd(DATA.updated).getMonth()] + ' ' + pd(DATA.updated).getFullYear() + '. Times are Paris time.';
+document.getElementById('legend').innerHTML = Object.entries(areas).map(([k,a]) => '<li style="--c:' + cvar(k) + '"><span class="dot"></span>' + esc(a.label) + ' (' + ev.filter(e => e.area === k).length + ')</li>').join('');
+
+const months = []; { const d = new Date(wFrom.getFullYear(), wFrom.getMonth(), 1); while (d <= wTo) { months.push(new Date(d)); d.setMonth(d.getMonth()+1); } }
+let mi = Math.max(0, months.findIndex(m => m.getFullYear() === now.getFullYear() && m.getMonth() === now.getMonth()));
+let sel = (ev.find(e => e.date >= todayKey) || ev[0] || {date: DATA.window.from}).date;
+
+function talkRow(e, showDate) {
+  const a = areas[e.area];
+  const pl = places[e.place];
+  const time = e.start + (e.end ? '' : '');
+  return '<li class="talk"><button data-id="' + esc(e.id) + '" style="--c:' + cvar(e.area) + '">' +
+    '<span class="time">' + esc(time) + '</span><span>' +
+    '<span class="area"><span class="dot"></span>' + esc(a.label) + (e.type === 'conference' ? ', special session' : '') + '</span>' +
+    '<div class="ttl' + (isTba(e) ? ' tba' : '') + '">' + esc(e.title) + '</div>' +
+    '<div class="meta"><b>' + esc(e.speaker) + '</b>' + (e.affiliation ? ' (' + esc(e.affiliation) + ')' : '') + '</div>' +
+    '<div class="meta">' + esc(e.series) + '</div>' +
+    '<div class="meta">' + esc(pl ? pl.name : '') + (e.room ? (pl ? ', ' : '') + esc(e.room) : '') + '</div>' +
+    '</span></button></li>';
+}
+
+function drawCal() {
+  const m = months[mi];
+  document.getElementById('mtitle').textContent = MONTHS[m.getMonth()] + ' ' + m.getFullYear();
+  document.getElementById('prev').disabled = mi === 0;
+  document.getElementById('next').disabled = mi === months.length - 1;
+  const first = new Date(m.getFullYear(), m.getMonth(), 1);
+  const offset = (first.getDay() + 6) % 7;
+  const dim = new Date(m.getFullYear(), m.getMonth()+1, 0).getDate();
+  let h = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => '<div class="wd">' + d + '</div>').join('');
+  for (let i = 0; i < offset; i++) h += '<div class="day out" aria-hidden="true"></div>';
+  for (let d = 1; d <= dim; d++) {
+    const k = key(new Date(m.getFullYear(), m.getMonth(), d));
+    const list = byDay[k] || [];
+    const cls = ['day']; if (k === todayKey) cls.push('today'); if (k === sel) cls.push('sel'); if (k < todayKey) cls.push('past');
+    const label = d + ' ' + MONTHS[m.getMonth()] + ', ' + (list.length ? list.length + ' talk' + (list.length > 1 ? 's' : '') : 'no talks');
+    h += '<button class="' + cls.join(' ') + '" data-day="' + k + '" aria-label="' + esc(label) + '"><span class="n">' + d + '</span>' +
+      '<span class="dots">' + list.slice(0,4).map(e => '<span class="dot" style="--c:' + cvar(e.area) + '"></span>').join('') + (list.length > 4 ? '<span class="more">+' + (list.length-4) + '</span>' : '') + '</span>' +
+      '<span class="tags">' + list.slice(0,3).map(e => '<span class="tag" style="--c:' + cvar(e.area) + '">' + esc(e.start + ' ' + (e.type === 'conference' ? 'Bourbaki' : surname(e.speaker))) + '</span>').join('') + (list.length > 3 ? '<span class="more">+' + (list.length-3) + ' more</span>' : '') + '</span></button>';
+  }
+  const rest = (7 - (offset + dim) % 7) % 7;
+  for (let i = 0; i < rest; i++) h += '<div class="day out" aria-hidden="true"></div>';
+  document.getElementById('grid').innerHTML = h;
+  drawDay();
+}
+
+function drawDay() {
+  const list = byDay[sel] || [];
+  document.getElementById('dayhead').textContent = longDate(pd(sel));
+  document.getElementById('daylist').innerHTML = list.length ? list.map(e => talkRow(e)).join('') : '<li class="empty">No talks found for this day.</li>';
+}
+
+function drawList() {
+  const upcoming = ev.filter(e => e.date >= todayKey);
+  let h = '', lastW = '', lastD = '';
+  upcoming.forEach(e => {
+    const d = pd(e.date);
+    const mon = new Date(d); mon.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    const wk = key(mon);
+    if (wk !== lastW) { if (lastW) h += '</ul>'; h += '<h2 class="week">Week of ' + mon.getDate() + ' ' + MONTHS[mon.getMonth()] + '</h2><ul class="talks">'; lastW = wk; lastD = ''; }
+    if (e.date !== lastD) { h += '<li class="dlabel">' + longDate(d) + '</li>'; lastD = e.date; }
+    h += talkRow(e);
+  });
+  if (lastW) h += '</ul>';
+  document.getElementById('chron').innerHTML = h || '<p class="empty">No upcoming talks in this update. Ask for a refresh in the project.</p>';
+  document.getElementById('sources').innerHTML = (DATA.sources || []).map(s => '<li><a href="' + esc(s.url) + '">' + esc(s.name) + '</a><br><span>' + esc(s.note) + '</span></li>').join('');
+}
+
+const sheet = document.getElementById('sheet'), card = document.getElementById('card');
+let lastFocus = null;
+function openTalk(id) {
+  const e = ev.find(x => x.id === id); if (!e) return;
+  const pl = places[e.place];
+  const addr = pl ? pl.address : '';
+  const d = pd(e.date);
+  card.style.setProperty('--c', cvar(e.area));
+  card.innerHTML = '<div class="cardtop"><div class="chips">' + e.tags.map(t => '<span class="area" style="--c:' + cvar(t) + '"><span class="dot"></span>' + esc(areas[t].label) + '</span>').join('') + '</div><button class="close" id="close" aria-label="Close">&#215;</button></div>' +
+    '<h3 id="ctitle">' + esc(e.title) + '</h3>' +
+    '<p class="who"><b>' + esc(e.speaker) + '</b>' + (e.affiliation ? ', ' + esc(e.affiliation) : '') + '</p>' +
+    '<dl class="facts"><dt>When</dt><dd>' + esc(longDate(d) + ' ' + d.getFullYear()) + ', ' + esc(e.start) + (e.end ? '–' + esc(e.end) : '') + ' (Paris)</dd>' +
+    '<dt>Series</dt><dd>' + esc(e.series) + '</dd>' +
+    '<dt>Where</dt><dd>' + esc(pl ? pl.name : '') + (e.room ? '<br>' + esc(e.room) : '') + (addr ? '<br>' + esc(addr) : '') + '</dd></dl>' +
+    (e.abstract ? '<p class="abs">' + esc(e.abstract) + '</p>' : '<p class="abs empty">No abstract posted yet.</p>') +
+    '<div class="links"><a class="primary" href="' + esc(e.url) + '">Seminar page</a>' + (addr ? '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr) + '">Map</a>' : '') + '</div>';
+  lastFocus = document.activeElement;
+  sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
+  document.getElementById('close').addEventListener('click', closeTalk);
+  document.getElementById('close').focus();
+}
+function closeTalk() { sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true'); if (lastFocus) lastFocus.focus(); }
+sheet.addEventListener('click', e => { if (e.target === sheet) closeTalk(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) closeTalk(); });
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('.talk button'); if (t) { openTalk(t.dataset.id); return; }
+  const d = e.target.closest('button.day'); if (d) { sel = d.dataset.day; drawCal(); }
+});
+document.getElementById('prev').addEventListener('click', () => { if (mi > 0) { mi--; drawCal(); } });
+document.getElementById('next').addEventListener('click', () => { if (mi < months.length - 1) { mi++; drawCal(); } });
+
+function show(view) {
+  const cal = view !== 'list';
+  document.getElementById("v-calendar").hidden = !cal;
+  document.getElementById("v-list").hidden = cal;
+  document.getElementById('tab-calendar').setAttribute('aria-selected', String(cal));
+  document.getElementById('tab-list').setAttribute('aria-selected', String(!cal));
+}
+document.getElementById('tab-calendar').addEventListener('click', () => { show('calendar'); history.replaceState(null, '', '#calendar'); });
+document.getElementById('tab-list').addEventListener('click', () => { show('list'); history.replaceState(null, '', '#list'); });
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+{ const si = months.findIndex(m => key(m).slice(0,7) === sel.slice(0,7)); if (si >= 0) mi = si; }
+drawCal(); drawList(); show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
