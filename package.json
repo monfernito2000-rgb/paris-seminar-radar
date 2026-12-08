@@ -1,0 +1,26 @@
+{
+  "name": "paris-seminar-radar",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Installable radar of geometry, moduli spaces and dynamics seminars in greater Paris",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/literata": "^5.3.1",
+    "@fontsource/public-sans": "^5.3.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tsconfig/svelte": "^5.0.9",
+    "sharp": "^0.35.6",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}
